@@ -1,5 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { LoginPage } from './features/auth/LoginPage';
+import { RegisterPage } from './features/auth/RegisterPage';
+import { DashboardPage } from './features/dashboard/DashboardPage';
+import { ReportsPage } from './features/reports/ReportsPage';
+import { RoomWorkspacePage } from './features/rooms/RoomWorkspacePage';
+import { AppLayout } from './features/shell/AppLayout';
+import { AuthGuard } from './features/shell/AuthGuard';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -10,18 +17,31 @@ const queryClient = new QueryClient({
   },
 });
 
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route element={<AuthGuard />}>
+        <Route element={<AppLayout />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/rooms/:roomId" element={<RoomWorkspacePage />} />
+          <Route path="/reports" element={<ReportsPage />} />
+        </Route>
+      </Route>
+
+      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      <Route path="*" element={<Navigate to="/dashboard" replace />} />
+    </Routes>
+  );
+}
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <main className="min-h-screen bg-slate-950 text-slate-100 flex items-center justify-center p-6">
-          <div className="max-w-lg w-full rounded-xl border border-slate-800 bg-slate-900 p-8 shadow-lg">
-            <h1 className="text-2xl font-bold tracking-tight text-white">TaskFlow</h1>
-            <p className="mt-2 text-sm text-slate-400">
-              Frontend workspace initialized and ready for feature module implementation.
-            </p>
-          </div>
-        </main>
+        <AppRoutes />
       </BrowserRouter>
     </QueryClientProvider>
   );

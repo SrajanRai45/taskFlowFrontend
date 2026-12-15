@@ -12,9 +12,20 @@ export interface User {
   created_at: ISODateTime;
 }
 
+export interface UserRegisterRequest {
+  username: string;
+  email: string;
+  password: string;
+}
+
+export interface UserLoginRequest {
+  username: string;
+  password: string;
+}
+
 export interface AuthTokenResponse {
   access_token: string;
-  token_type: 'bearer';
+  token_type: 'bearer' | string;
 }
 
 export interface Room {
@@ -23,6 +34,10 @@ export interface Room {
   owner_id: UUID;
   is_active: boolean;
   created_at: ISODateTime;
+}
+
+export interface RoomCreateRequest {
+  name: string;
 }
 
 export interface Task {
@@ -36,6 +51,22 @@ export interface Task {
   created_at: ISODateTime;
 }
 
+export interface TaskCreateRequest {
+  name: string;
+  desc?: string | null;
+  eisenhower_tag: EisenhowerTag;
+  room_id?: UUID | null;
+  is_completed?: boolean;
+}
+
+export interface TaskUpdateRequest {
+  name?: string | null;
+  desc?: string | null;
+  eisenhower_tag?: EisenhowerTag | null;
+  room_id?: UUID | null;
+  is_completed?: boolean | null;
+}
+
 export interface TimerLog {
   id: UUID;
   user_id: UUID;
@@ -44,6 +75,11 @@ export interface TimerLog {
   started_at: ISODateTime;
   ended_at: ISODateTime | null;
   duration_seconds: number;
+}
+
+export interface TimerStartRequest {
+  task_id: UUID;
+  room_id?: UUID | null;
 }
 
 export interface ChatLog {
@@ -79,4 +115,32 @@ export interface WSEvent<T = unknown> {
   room_id?: UUID;
   user_id?: UUID;
   timestamp?: ISODateTime;
+}
+
+export interface WSTaskCreatePayload {
+  name: string;
+  desc?: string | null;
+  eisenhower_tag: EisenhowerTag;
+  room_id: UUID;
+}
+
+export interface WSTaskUpdatePayload {
+  task_id: UUID;
+  name?: string | null;
+  desc?: string | null;
+  eisenhower_tag?: EisenhowerTag | null;
+  is_completed?: boolean | null;
+}
+
+export interface WSTimerStartPayload {
+  task_id: UUID;
+  room_id: UUID;
+}
+
+export interface WSTimerStopPayload {
+  timer_id: UUID;
+}
+
+export interface WSChatSendPayload {
+  message: string;
 }
