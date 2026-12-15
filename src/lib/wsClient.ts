@@ -70,7 +70,8 @@ export class RoomWSClient {
           typeof parsed === 'object' &&
           parsed !== null &&
           'action' in parsed &&
-          'payload' in parsed
+          typeof parsed.action === 'string' &&
+          'data' in parsed
         ) {
           this.onEvent(parsed as WSEvent);
         }
@@ -103,11 +104,11 @@ export class RoomWSClient {
     };
   }
 
-  send<T>(action: WSActionType, payload: T): boolean {
+  send<T>(action: WSActionType, data: T): boolean {
     if (!this.socket || this.socket.readyState !== WebSocket.OPEN) {
       return false;
     }
-    const envelope: WSEvent<T> = { action, payload };
+    const envelope: WSEvent<T> = { action, data };
     this.socket.send(JSON.stringify(envelope));
     return true;
   }

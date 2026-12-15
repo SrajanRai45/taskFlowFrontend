@@ -343,7 +343,7 @@ test.describe('TaskFlow E2E Suite', () => {
         ws.onMessage((raw) => {
           const msg = JSON.parse(String(raw)) as {
             action: string;
-            payload: Record<string, unknown>;
+            data: Record<string, unknown>;
           };
           let broadcast: unknown = null;
 
@@ -352,36 +352,54 @@ test.describe('TaskFlow E2E Suite', () => {
               id: `room-task-${sharedState.tasks.length + 1}`,
               user_id: uid,
               room_id: roomId,
-              name: String(msg.payload.name),
-              desc: (msg.payload.desc as string | null) ?? null,
-              eisenhower_tag: msg.payload.eisenhower_tag as MockState['tasks'][number]['eisenhower_tag'],
+              name: String(msg.data.name),
+              desc: (msg.data.desc as string | null) ?? null,
+              eisenhower_tag: msg.data.eisenhower_tag as MockState['tasks'][number]['eisenhower_tag'],
               is_completed: false,
               created_at: new Date().toISOString(),
             };
             sharedState.tasks.push(task);
-            broadcast = { action: 'task.create', payload: task, room_id: roomId, user_id: uid };
+            broadcast = { action: 'task.create', data: task };
+          } else if (msg.action === 'task.update') {
+            const taskId = String(msg.data.task_id);
+            const idx = sharedState.tasks.findIndex((t) => t.id === taskId);
+            if (idx !== -1) {
+              sharedState.tasks[idx] = { ...sharedState.tasks[idx], ...msg.data, id: taskId };
+              broadcast = { action: 'task.update', data: sharedState.tasks[idx] };
+            }
           } else if (msg.action === 'timer.start') {
             const log = {
               id: `room-timer-${sharedState.timerLogs.length + 1}`,
               user_id: uid,
-              task_id: String(msg.payload.task_id),
+              task_id: String(msg.data.task_id),
               room_id: roomId,
               started_at: new Date().toISOString(),
               ended_at: null,
               duration_seconds: 0,
             };
             sharedState.timerLogs.push(log);
-            broadcast = { action: 'timer.start', payload: log, room_id: roomId, user_id: uid };
+            broadcast = { action: 'timer.start', data: log };
+          } else if (msg.action === 'timer.stop') {
+            const timerId = String(msg.data.timer_id);
+            const idx = sharedState.timerLogs.findIndex((l) => l.id === timerId);
+            if (idx !== -1) {
+              sharedState.timerLogs[idx] = {
+                ...sharedState.timerLogs[idx],
+                ended_at: new Date().toISOString(),
+                duration_seconds: 5,
+              };
+              broadcast = { action: 'timer.stop', data: sharedState.timerLogs[idx] };
+            }
           } else if (msg.action === 'chat.send') {
             const chat = {
               id: `chat-${sharedState.chatLogs.length + 1}`,
               room_id: roomId,
               user_id: uid,
-              message: String(msg.payload.message),
+              message: String(msg.data.message),
               created_at: new Date().toISOString(),
             };
             sharedState.chatLogs.push(chat);
-            broadcast = { action: 'chat.send', payload: chat, room_id: roomId, user_id: uid };
+            broadcast = { action: 'chat.send', data: chat };
           }
 
           if (broadcast) {
