@@ -109,9 +109,13 @@ export type WSActionType =
   | 'timer.stop'
   | 'chat.send';
 
+/**
+ * Backend WebSocket envelope (backend/schemas.py: `WSEvent`):
+ * `{ "action": "...", "data": { ... } }` for both outbound and broadcast frames.
+ */
 export interface WSEvent<T = unknown> {
-  action: WSActionType;
-  payload: T;
+  action: WSActionType | 'error';
+  data: T;
   room_id?: UUID;
   user_id?: UUID;
   timestamp?: ISODateTime;

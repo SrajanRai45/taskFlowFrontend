@@ -9,6 +9,7 @@ import type {
   Task,
   TimerLog,
   UUID,
+  WSActionType,
   WSChatSendPayload,
   WSEvent,
   WSTaskCreatePayload,
@@ -116,7 +117,7 @@ export function RoomWorkspacePage() {
       switch (event.action) {
         case 'task.create':
         case 'task.update': {
-          const incomingTask = event.payload as Task;
+          const incomingTask = event.data as Task;
           if (!incomingTask?.id) return;
           queryClient.setQueryData<Task[]>(tasksQueryKey, (prev = []) => {
             const exists = prev.some((t) => t.id === incomingTask.id);
@@ -128,7 +129,7 @@ export function RoomWorkspacePage() {
           break;
         }
         case 'timer.start': {
-          const log = event.payload as TimerLog;
+          const log = event.data as TimerLog;
           if (!log?.id) return;
           setWsPeerOverrides((prev) => ({ ...prev, [log.user_id]: log }));
 
@@ -148,7 +149,7 @@ export function RoomWorkspacePage() {
           break;
         }
         case 'timer.stop': {
-          const log = event.payload as TimerLog;
+          const log = event.data as TimerLog;
           if (!log?.id) return;
           setWsPeerOverrides((prev) => ({ ...prev, [log.user_id]: null }));
 
@@ -159,7 +160,7 @@ export function RoomWorkspacePage() {
           break;
         }
         case 'chat.send': {
-          const chatEntry = event.payload as ChatLog;
+          const chatEntry = event.data as ChatLog;
           if (!chatEntry?.id) return;
           queryClient.setQueryData<ChatLog[]>(chatQueryKey, (prev = []) => {
             if (prev.some((m) => m.id === chatEntry.id)) return prev;
@@ -224,8 +225,8 @@ export function RoomWorkspacePage() {
     );
   }
 
-  function emitOrWarn<T>(action: WSEvent<T>['action'], payload: T): boolean {
-    const sent = wsRef.current?.send(action, payload) ?? false;
+  function emitOrWarn<T>(action: WSActionType, data: T): boolean {
+    const sent = wsRef.current?.send(action, data) ?? false;
     if (!sent) {
       setWsNotice('Room connection is reconnecting. Please retry in a moment.');
     } else {
