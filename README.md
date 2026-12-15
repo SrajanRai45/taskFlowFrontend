@@ -11,7 +11,7 @@ npm run dev
 
 The Vite dev server proxies `/api` and `/ws` to the TaskFlow backend (defaults to `https://taskflowbackend-ocoo.onrender.com`) to avoid CORS issues with the Render-hosted backend.
 
-Copy `.env.example` to `.env` if you need to override proxy targets or backend URLs.
+Copy `.env.example` to `.env` if you need to override proxy targets or backend URLs  .
 
 ## Quality Checks
 
